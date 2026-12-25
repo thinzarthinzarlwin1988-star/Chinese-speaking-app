@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>တရုတ်စကားပြော</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Pyidaungsu', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 14px 56px;
+    }
+    header {
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.25);
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 24px; }
+
+    .level-entry {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-level1 {
+      border: none;
+      background: #be123c;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(190, 18, 60, 0.22);
+    }
+    .btn-collapse {
+      display: none;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-collapse.show { display: inline-flex; align-items: center; }
+
+    .level1-subnote {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .level1-hub { display: none; flex-direction: column; gap: 12px; }
+    .level1-hub.open { display: flex; }
+
+    .topic-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .topic-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .topic-btn.active { border-color: #be123c; background: #ffe4e6; color: #9f1239; }
+
+    .section-box { display: none; flex-direction: column; gap: 14px; margin-top: 4px; }
+    .section-box.open { display: flex; }
+
+    .red-guide-banner {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fef2f2;
+      border: 2px solid #fca5a5;
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.55;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.25);
+    }
+    .red-guide-sub { margin-top: 6px; font-size: 14px; font-weight: 800; color: #fde68a; }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .panel-head h2, .panel-head h3 { margin: 0; color: #be123c; font-size: 17px; }
+
+    /* 3-Column Stroke Table */
+    .stroke-table-wrap { overflow-x: auto; }
+    .stroke-table { width: 100%; border-collapse: collapse; min-width: 740px; background: #fff; }
+    .stroke-table th {
+      background: #fff1f2; color: #9f1239; border: 1.5px solid #fda4af;
+      padding: 10px; font-size: 14px; text-align: center;
+    }
+    .stroke-table td { border: 1.5px solid #fecdd3; padding: 10px; vertical-align: top; }
+    .col-bihua { width: 24%; text-align: center; }
+    .col-mingcheng { width: 36%; }
+    .col-lizi { width: 40%; }
+    .cell-auto-active { background: #f0fdfa !important; box-shadow: inset 0 0 0 2px #0f766e; }
+
+    .bihua-grid-svg {
+      width: 156px; height: 76px; margin: 0 auto 6px;
+      border: 1.5px solid #fca5a5; border-radius: 8px;
+      background:
+        linear-gradient(to right, transparent 49.5%, rgba(239,68,68,0.22) 49.5%, rgba(239,68,68,0.22) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(239,68,68,0.22) 49.5%, rgba(239,68,68,0.22) 50.5%, transparent 50.5%),
+        #fff;
+    }
+    .stroke-anim-path { stroke-dashoffset: 0; }
+
+    .row-mini-btns, .lizi-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .lizi-actions { justify-content: flex-start; }
+    .row-mini-btns button, .lizi-actions button {
+      border: none; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 700; color: #fff; cursor: pointer;
+    }
+    .cell-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .name-py { font-size: 14px; font-weight: 800; color: #be123c; }
+    .name-zh { font-size: 20px; font-weight: 900; color: #0f172a; }
+    .name-mm { font-size: 12.5px; font-weight: 700; color: #334155; margin-top: 2px; }
+    .lizi-word { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .lizi-char {
+      font-size: 25px; font-weight: 900; color: #dc2626;
+      background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; padding: 2px 10px;
+    }
+    .lizi-py { font-size: 13px; font-weight: 800; color: #475569; }
+    .lizi-mm { font-size: 13px; font-weight: 800; color: #0f766e; margin-top: 4px; }
+
+    .score-pill {
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+    }
+    .practice-result {
+      margin-top: 6px; font-size: 11.5px; padding: 8px 9px; border-radius: 9px;
+      background: #f8fafc; border: 1px solid #e2e8f0; display: none; line-height: 1.45;
+    }
+    .practice-result.show { display: block; }
+    .practice-result.ok { background: #ecfdf5; border-color: #34d399; color: #065f46; }
+    .practice-result.mid { background: #fffbeb; border-color: #fbbf24; color: #92400e; }
+    .practice-result.try { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+    .practice-result.live { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+    .score-bar-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .low-score-tip {
+      margin-top: 6px; padding: 6px 8px; border-radius: 7px;
+      background: #fee2e2; border: 1px dashed #dc2626; color: #7f1d1d; font-weight: 800;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .btn-mini-listen { border: none; background: #b91c1c; color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolbar input[type="search"] { flex: 1 1 220px; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; background: #fff; }
+    .btn-tone-drill { background: #b45309; color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-add-toggle { background: #0f766e; color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .add-form {
+      display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    }
+    .add-form.open { display: grid; }
+    .add-form label { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; gap: 4px; color: #334155; }
+    .add-form input, .add-form select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .add-form button { grid-column: 1 / -1; background: #be123c; color: #fff; border: none; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; gap: 6px;
+    }
+    .card.auto-active { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #ffe4e6; color: #9f1239; }
+    .btn-del { border: none; background: #fee2e2; color: #991b1b; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .zh { font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.3; }
+    .pinyin { font-size: 15px; font-weight: 700; color: #be123c; }
+    .mm-pron { font-size: 13px; color: #475569; }
+    .mm-meaning { font-size: 15px; font-weight: 700; color: #0f766e; margin-top: 2px; }
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .actions button { border: none; border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-speak { background: #1d4ed8; color: #fff; }
+    .btn-slow { background: #0284c7; color: #fff; }
+    .btn-rec { background: #b91c1c; color: #fff; }
+    .btn-rec.recording { background: #dc2626; animation: pulse 1s infinite; }
+    .btn-play-mine { background: #0f766e; color: #fff; }
+    .btn-play-mine:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .btn-stroke { background: #7c3aed; color: #fff; }
+    .btn-pinyin-lab { background: #4f46e5; color: #fff; }
+    .btn-auto-card { background: #0f766e; color: #fff; }
+    .btn-auto-card.active { background: #dc2626; animation: pulse 1.1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+    .audio-wrap { margin-top: 8px; display: none; flex-direction: column; gap: 4px; }
+    .audio-wrap.show { display: flex; }
+    .audio-wrap audio { width: 100%; height: 32px; }
+
+    .drill-sets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .drill-set-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .drill-set-btn.tone-active { background: #b45309; color: #fff; border-color: #b45309; }
+    .pinyin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .syllable-tile { border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
+    .syllable-tile.auto-active { border-color: #0f766e; background: #f0fdfa; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16); }
+    .syl-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .syl-char { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .syl-py { font-size: 15px; font-weight: 800; color: #be123c; }
+    .tone-desc { font-size: 12px; color: #475569; font-weight: 600; }
+    .syl-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 4px; }
+    .syl-actions button { border: none; border-radius: 8px; padding: 6px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
+
+    /* Big Congrats Box (> 80) */
+    .congrats-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68); z-index: 2000; padding: 18px; align-items: center; justify-content: center; }
+    .congrats-backdrop.open { display: flex; }
+    .congrats-box {
+      width: 100%; max-width: 460px; background: linear-gradient(160deg, #fffbeb, #ffffff 45%, #ecfdf5);
+      border: 4px solid #10b981; border-radius: 24px; padding: 28px 22px; text-align: center;
+      box-shadow: 0 22px 60px rgba(16, 185, 129, 0.35); animation: popIn 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    @keyframes popIn { from { transform: scale(0.72); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .congrats-emoji { font-size: 56px; line-height: 1.1; margin-bottom: 8px; }
+    .congrats-title { font-size: 26px; font-weight: 900; color: #047857; margin: 0 0 8px; }
+    .congrats-score { display: inline-block; background: #059669; color: #fff; font-size: 22px; font-weight: 900; padding: 6px 18px; border-radius: 999px; margin-bottom: 12px; }
+    .congrats-target { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 18px; }
+    .congrats-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .congrats-actions button { border: none; border-radius: 12px; padding: 11px 18px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-congrats-listen { background: #1d4ed8; color: #fff; }
+    .btn-congrats-ok { background: #059669; color: #fff; }
+
+    /* Modals */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; padding: 16px; align-items: center; justify-content: center; overflow: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; width: 100%; max-width: 820px; max-height: 90vh; overflow: auto; border-radius: 16px; padding: 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28); }
+    .stroke-modal { max-width: 440px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .btn-close-modal { border: none; background: #e2e8f0; color: #0f172a; border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+    .char-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .char-btn { min-width: 44px; height: 44px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 10px; font-size: 22px; font-weight: 800; cursor: pointer; }
+    .char-btn.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .writer-stage {
+      width: 220px; height: 220px; margin: 0 auto 10px; border: 2px solid #cbd5e1; border-radius: 12px;
+      background:
+        linear-gradient(to right, transparent 49.5%, #e2e8f0 49.5%, #e2e8f0 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, #e2e8f0 49.5%, #e2e8f0 50.5%, transparent 50.5%),
+        #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stroke-status { text-align: center; font-size: 13px; font-weight: 700; color: #334155; min-height: 20px; margin-bottom: 10px; }
+    .stroke-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stroke-controls button { border: none; border-radius: 9px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    .sc-anim { background: #7c3aed; }
+    .sc-step { background: #0f766e; }
+    .sc-reset { background: #475569; }
+    .sc-speak { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>တရုတ်စကားပြော</h1>
+    </header>
+
+    <div class="level-entry">
+      <button type="button" class="btn-level1" id="openLevel1Btn">Level-1</button>
+      <button type="button" class="btn-collapse" id="collapseLevel1Btn">▲ Level-1 ပိတ်မယ်</button>
+    </div>
+    <div class="level1-subnote">
+      ဗျည်းတွေသရတွေ Tone တွေ စုတ်ချက်တွေအရင်ပိုင်နိုင်အောင် ကျင့်ပါ
+    </div>
+
+    <section class="level1-hub" id="level1Hub">
+      <div class="topic-cards">
+        <button type="button" class="topic-btn" data-topic="initials">ဗျည်း-၂၃ လုံး</button>
+        <button type="button" class="topic-btn" data-topic="finals">သရ</button>
+        <button type="button" class="topic-btn" data-topic="tone">Tone</button>
+        <button type="button" class="topic-btn" data-topic="strokes">စုတ်ချက်-၃၂ လုံး</button>
+        <button type="button" class="topic-btn" data-topic="numbers">1-100 စကားလုံးများ</button>
+        <button type="button" class="topic-btn" data-topic="phrases">Level-1 စကားစုများ</button>
+      </div>
+
+      <!-- 1. ဗျည်း-၂၃ လုံး -->
+      <div class="section-box" id="sec-initials">
+        <div class="red-guide-banner">ဗျည်း-၂၃ လုံးကို Auto-Score နှိပ်ပြီး ပြောကြည့်ပါ — အမှတ်ထွက်ပါမယ်</div>
+        <div class="panel">
+          <div class="panel-head"><h3>🔤 ဗျည်း-၂၃ လုံး (Shēngmǔ)</h3></div>
+          <div class="pinyin-grid" id="initialsGrid"></div>
+        </div>
+      </div>
+
+      <!-- 2. သရ -->
+      <div class="section-box" id="sec-finals">
+        <div class="red-guide-banner">သရတွေကို Auto-Score နှိပ်ပြီး ပြောကြည့်ပါ — အမှတ်ထွက်ပါမယ်</div>
+        <div class="panel">
+          <div class="panel-head"><h3>🔤 သရများ (Yùnmǔ)</h3></div>
+          <div class="pinyin-grid" id="finalsGrid"></div>
+        </div>
+      </div>
+
+      <!-- 3. Tone -->
+      <div class="section-box" id="sec-tone">
+        <div class="red-guide-banner">Tone တွေကို Auto-Score နှိပ်ပြီး ပြောကြည့်ပါ — အမှတ်ထွက်ပါမယ်</div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🎵 Tone 1–4 (声调) Drill</h3>
+            <div class="drill-sets" style="margin:0;" id="toneSetsBar"></div>
+          </div>
+          <div class="pinyin-grid" id="toneGrid"></div>
+        </div>
+      </div>
+
+      <!-- 4. စုတ်ချက်-၃၂ လုံး (3-Column Table with Audio + Auto-Score + Meanings on ALL 3 columns) -->
+      <div class="section-box" id="sec-strokes">
+        <div class="red-guide-banner">
+          汉字笔画名称表 — 笔画 • 名称 • 例字 သုံးခုစလုံးမှာ စုတ်ချက်၊ အသံထွက်၊ Auto-Score နဲ့ အဓိပ္ပာယ် ပါဝင်ပါတယ်
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>✍️ တရုတ်စုတ်ချက် ၃၂ လုံး (笔画名称表)</h3></div>
+          <div class="stroke-table-wrap">
+            <table class="stroke-table">
+              <thead>
+                <tr>
+                  <th>bǐ huà<br>笔画 (စုတ်ချက် / Auto)</th>
+                  <th>míng chēng<br>名称 (အမည် / Auto)</th>
+                  <th>lì zì<br>例字 (ဥပမာ / အဓိပ္ပာယ် / Auto)</th>
+                </tr>
+              </thead>
+              <tbody id="strokesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 1-100 စကားလုံးများ -->
+      <div class="section-box" id="sec-numbers">
+        <div class="red-guide-banner">1–100 စကားလုံးတွေကို Auto-Score နှိပ်ပြီး ပြောကြည့်ပါ — အမှတ်ထွက်ပါမယ်</div>
+        <div class="panel">
+          <div class="panel-head"><h3>🔢 1-100 စကားလုံးများ (数字)</h3></div>
+          <div class="pinyin-grid" id="numbersGrid"></div>
+        </div>
+      </div>
+
+      <!-- 6. Level-1 စကားစုများ -->
+      <div class="section-box" id="sec-phrases">
+        <div class="red-guide-banner">
+          အသံနားထောင်ပြီး ကိုယ်တိုင်ပြန်ပြောကြည့်ပါ။ အပြောကျင့်ကြည့်ပါ
+          <div class="red-guide-sub">Auto-score ကိုနှိပ်ပြီး ပြောကြည့်ရင် အမှတ်ထွက်ပါမယ်</div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <input type="search" id="searchInput" placeholder="တရုတ်စာ, Pinyin, သို့မဟုတ် မြန်မာအဓိပ္ပာယ် ရှာရန်..." />
+            <button type="button" class="btn-tone-drill" id="openToneModalBtn">🎵 Tone Drill Modal</button>
+            <button type="button" class="btn-add-toggle" id="toggleAddBtn">+ စကားလုံးအသစ်</button>
+          </div>
+        </div>
+
+        <form class="add-form" id="addForm">
+          <label>ကဏ္ဍ
+            <select id="newCat">
+              <option value="greeting">နှုတ်ဆက်ခြင်း</option>
+              <option value="daily">နေ့စဉ်သုံး</option>
+              <option value="shop">ဈေးဝယ်/စားသောက်</option>
+              <option value="travel">ခရီးသွားလာခြင်း</option>
+            </select>
+          </label>
+          <label>တရုတ်စာ (Hanzi) <input type="text" id="newZh" required /></label>
+          <label>Pinyin <input type="text" id="newPinyin" required /></label>
+          <label>မြန်မာအသံထွက် <input type="text" id="newPron" /></label>
+          <label>မြန်မာအဓိပ္ပာယ် <input type="text" id="newMm" required /></label>
+          <button type="submit">သိမ်းမယ်</button>
+        </form>
+
+        <div class="cards" id="cardsContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Big Congrats Box (> 80) -->
+  <div class="congrats-backdrop" id="congratsBackdrop" role="dialog" aria-modal="true">
+    <div class="congrats-box">
+      <div class="congrats-emoji">🎉🏆✨</div>
+      <h2 class="congrats-title">con con ပါ တော်လိုက်တာ</h2>
+      <div class="congrats-score" id="congratsScore">95 / 100</div>
+      <div class="congrats-target" id="congratsTarget">你好</div>
+      <div class="congrats-actions">
+        <button type="button" class="btn-congrats-listen" id="congratsListenBtn">🔊 နားထောင်</button>
+        <button type="button" class="btn-congrats-ok" id="closeCongratsBtn">ဆက်လေ့ကျင့်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="toneModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🎵 Tone 1–4 (声调) Drill</h3>
+        <button type="button" class="btn-close-modal" id="closeToneModalBtn">ပိတ်မယ်</button>
+      </div>
+      <div class="drill-sets" id="modalToneSetsBar"></div>
+      <div class="pinyin-grid" id="modalToneGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinyinBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="pinyinModalTitle">Pinyin တစ်လုံးချင်း</h3>
+        <button type="button" class="btn-close-modal" id="closePinyinBtn">ပိတ်မယ်</button>
+      </div>
+      <div class="pinyin-grid" id="pinyinGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="strokeBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card stroke-modal">
+      <div class="modal-head">
+        <h3 id="strokeTitle">စုတ်ချက် ရေးနည်း</h3>
+        <button type="button" class="btn-close-modal" id="closeStrokeBtn">ပိတ်မယ်</button>
+      </div>
+      <div class="char-picker" id="charPicker"></div>
+      <div class="writer-stage" id="writerStage"></div>
+      <div class="stroke-status" id="strokeStatus">အဆင်သင့်ဖြစ်ပါပြီ</div>
+      <div class="stroke-controls">
+        <button type="button" class="sc-anim" id="animateStrokeBtn">▶️ အကုန်ဆွဲပြမယ်</button>
+        <button type="button" class="sc-step" id="stepStrokeBtn">⏭️ ၁ ချက်ချင်း</button>
+        <button type="button" class="sc-reset" id="resetStrokeBtn">↺ အစမှပြန်စမယ်</button>
+        <button type="button" class="sc-speak" id="speakCharBtn">🔊 အသံထွက်</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'mm_chinese_speaking_custom_v1';
+    const CAT_LABELS = { greeting: 'နှုတ်ဆက်ခြင်း', daily: 'နေ့စဉ်သုံး', shop: 'ဈေးဝယ်/စားသောက်', travel: 'ခရီးသွားလာခြင်း' };
+
+    const INITIALS_23 = [
+      { key: 'i-b', code: 'b', mm: 'ပေါ်', sample: '波' }, { key: 'i-p', code: 'p', mm: 'ဖော်', sample: '坡' },
+      { key: 'i-m', code: 'm', mm: 'မော်', sample: '摸' }, { key: 'i-f', code: 'f', mm: 'ဖော်', sample: '佛' },
+      { key: 'i-d', code: 'd', mm: 'သ်', sample: '得' }, { key: 'i-t', code: 't', mm: 'ထ်', sample: '特' },
+      { key: 'i-n', code: 'n', mm: 'န်', sample: '呢' }, { key: 'i-l', code: 'l', mm: 'လ်', sample: '勒' },
+      { key: 'i-g', code: 'g', mm: 'ကယ်', sample: '哥' }, { key: 'i-k', code: 'k', mm: 'ခယ်', sample: '科' },
+      { key: 'i-h', code: 'h', mm: 'ဟယ်', sample: '喝' }, { key: 'i-j', code: 'j', mm: 'ကျိ', sample: '鸡' },
+      { key: 'i-q', code: 'q', mm: 'ချိ', sample: '七' }, { key: 'i-x', code: 'x', mm: 'ရှီ', sample: '西' },
+      { key: 'i-zh', code: 'zh', mm: 'ကျစ်', sample: '知' }, { key: 'i-ch', code: 'ch', mm: 'ချစ်', sample: '吃' },
+      { key: 'i-sh', code: 'sh', mm: 'ရှစ်', sample: '诗' }, { key: 'i-r', code: 'r', mm: 'ရစ်', sample: '日' },
+      { key: 'i-z', code: 'z', mm: 'ကျင်', sample: '资' }, { key: 'i-c', code: 'c', mm: 'ချင်', sample: '次' },
+      { key: 'i-s', code: 's', mm: 'စင်', sample: '思' }, { key: 'i-y', code: 'y', mm: 'ယီး', sample: '衣' },
+      { key: 'i-w', code: 'w', mm: 'ဝူ', sample: '乌' }
+    ];
+
+    const FINALS_LIST = [
+      { key: 'f-a', code: 'a', mm: 'အာ', sample: '啊' }, { key: 'f-o', code: 'o', mm: 'အော်', sample: '哦' },
+      { key: 'f-e', code: 'e', mm: 'အဲ', sample: '鹅' }, { key: 'f-i', code: 'i', mm: 'ယီး', sample: '一' },
+      { key: 'f-u', code: 'u', mm: 'ဝူ', sample: '五' }, { key: 'f-v', code: 'ü', mm: 'ယွီ', sample: '鱼' },
+      { key: 'f-ai', code: 'ai', mm: 'အိုင်', sample: '爱' }, { key: 'f-ei', code: 'ei', mm: 'အိန်', sample: '诶' },
+      { key: 'f-ui', code: 'ui', mm: 'ဝိန်', sample: '水' }, { key: 'f-ao', code: 'ao', mm: 'အာအော်', sample: '熬' },
+      { key: 'f-ou', code: 'ou', mm: 'အို', sample: '欧' }, { key: 'f-iu', code: 'iu', mm: 'ယို', sample: '六' },
+      { key: 'f-ie', code: 'ie', mm: 'ရဲ', sample: '写' }, { key: 'f-ve', code: 'üe', mm: 'ယွဲ', sample: '月' },
+      { key: 'f-er', code: 'er', mm: 'အာ', sample: '耳' }, { key: 'f-an', code: 'an', mm: 'အန်', sample: '安' },
+      { key: 'f-en', code: 'en', mm: 'အမ်', sample: '恩' }, { key: 'f-in', code: 'in', mm: 'ရင်', sample: '因' },
+      { key: 'f-un', code: 'un', mm: 'ဝင်', sample: '问' }, { key: 'f-vn', code: 'ün', mm: 'ယွင်', sample: '云' },
+      { key: 'f-ang', code: 'ang', mm: 'အန်ဂ်', sample: '昂' }, { key: 'f-eng', code: 'eng', mm: 'အွန်းဂ်', sample: '风' },
+      { key: 'f-ing', code: 'ing', mm: 'ရင်ဂ်', sample: '英' }, { key: 'f-ong', code: 'ong', mm: 'အုံဂ်', sample: '红' }
+    ];
+
+    const STROKES_32 = [
+      { key: 'st-1', pinyin: 'héng', char: '横', mm: 'မျဉ်းပြိုင် (horizontal)', example: '一', exPy: 'yī', exMm: 'တစ် (one)', path: 'M 26 42 L 174 42' },
+      { key: 'st-2', pinyin: 'shù', char: '竖', mm: 'ဒေါင်လိုက် (vertical)', example: '十', exPy: 'shí', exMm: 'ဆယ် (ten)', path: 'M 100 10 L 100 70' },
+      { key: 'st-3', pinyin: 'piě', char: '撇', mm: 'လွှင့်ပစ်သည် (left-falling)', example: '人', exPy: 'rén', exMm: 'လူ (person)', path: 'M 122 14 Q 95 44 55 70' },
+      { key: 'st-4', pinyin: 'nà', char: '捺', mm: 'ဖိချသည် (right-falling)', example: '大', exPy: 'dà', exMm: 'ကြီးသော (big)', path: 'M 78 16 Q 115 44 162 70' },
+      { key: 'st-5', pinyin: 'diǎn', char: '点', mm: 'အစက်အပျောက် (dot)', example: '六', exPy: 'liù', exMm: 'ခြောက် (six)', path: 'M 82 26 L 118 54' },
+      { key: 'st-6', pinyin: 'tí', char: '提', mm: 'အပေါ်သို့တင် (rising)', example: '冰', exPy: 'bīng', exMm: 'ရေခဲ (ice)', path: 'M 64 62 L 138 24' },
+      { key: 'st-7', pinyin: 'gōu', char: '钩', mm: 'ချိတ် (hook)', example: '小', exPy: 'xiǎo', exMm: 'သေးသော (small)', path: 'M 100 14 L 100 58 Q 100 70 82 64' },
+      { key: 'st-8', pinyin: 'zhé', char: '折', mm: 'ချိုးကွေ့ (bend)', example: '口', exPy: 'kǒu', exMm: 'ပါးစပ် (mouth)', path: 'M 55 20 L 145 20 L 145 68' },
+      { key: 'st-9', pinyin: 'héngzhé', char: '横折', mm: 'အလျားလိုက်ချိုး', example: '口', exPy: 'kǒu', exMm: 'ပါးစပ် (mouth)', path: 'M 48 18 L 150 18 L 150 68' },
+      { key: 'st-10', pinyin: 'hénggōu', char: '横钩', mm: 'အလျားလိုက်ချိတ်', example: '写', exPy: 'xiě', exMm: 'ရေးသည် (write)', path: 'M 42 24 L 158 24 L 146 48' },
+      { key: 'st-11', pinyin: 'shùzhé', char: '竖折', mm: 'ဒေါင်လိုက်ချိုး', example: '山', exPy: 'shān', exMm: 'တောင် (mountain)', path: 'M 66 16 L 66 62 L 148 62' },
+      { key: 'st-12', pinyin: 'shùgōu', char: '竖钩', mm: 'ဒေါင်လိုက်ချိတ်', example: '小', exPy: 'xiǎo', exMm: 'သေးသော (small)', path: 'M 104 12 L 104 62 L 80 52' },
+      { key: 'st-13', pinyin: 'shùwān', char: '竖弯', mm: 'ဒေါင်လိုက်ကွေး', example: '四', exPy: 'sì', exMm: 'လေး (four)', path: 'M 62 16 L 62 58 Q 62 68 148 68' },
+      { key: 'st-14', pinyin: 'shùwāngōu', char: '竖弯钩', mm: 'ကွေးပြီးချိတ်', example: '儿', exPy: 'ér', exMm: 'ကလေး / သား (child)', path: 'M 62 16 L 62 58 Q 62 68 150 68 L 150 50' },
+      { key: 'st-15', pinyin: 'héngxiégōu', char: '横斜钩', mm: 'စောင်းချိတ်', example: '风', exPy: 'fēng', exMm: 'လေ (wind)', path: 'M 50 20 L 145 20 L 136 66 L 118 52' },
+      { key: 'st-16', pinyin: 'wògōu', char: '卧钩', mm: 'လဲလျောင်းချိတ်', example: '心', exPy: 'xīn', exMm: 'စိတ် / နှလုံး (heart)', path: 'M 42 46 Q 96 72 156 56 L 152 40' },
+      { key: 'st-17', pinyin: 'piězhé', char: '撇折', mm: 'လျှောဆွဲချိုး', example: '么', exPy: 'me', exMm: 'အမှုန် / မေးခွန်းသံ', path: 'M 122 18 L 62 54 L 144 54' },
+      { key: 'st-18', pinyin: 'piědiǎn', char: '撇点', mm: 'လျှောဆွဲအစက်', example: '女', exPy: 'nǚ', exMm: 'မိန်းမ / အမျိုးသမီး', path: 'M 124 16 L 84 44 L 136 68' },
+      { key: 'st-19', pinyin: 'héngpiě', char: '横撇', mm: 'အလျားလိုက်လျှော', example: '水', exPy: 'shuǐ', exMm: 'ရေ (water)', path: 'M 45 20 L 152 20 L 74 70' },
+      { key: 'st-20', pinyin: 'héngzhégōu', char: '横折钩', mm: 'ချိုးပြီးချိတ်', example: '月', exPy: 'yuè', exMm: 'လ / လမင်း (moon)', path: 'M 55 18 L 145 18 L 145 66 L 122 56' },
+      { key: 'st-21', pinyin: 'héngzhétí', char: '横折提', mm: 'ချိုးပြီးတင်', example: '计', exPy: 'jì', exMm: 'ရေတွက် / အစီအစဉ်', path: 'M 56 18 L 138 18 L 86 66 L 148 66' },
+      { key: 'st-22', pinyin: 'héngzhéwān', char: '横折弯', mm: 'ချိုးပြီးကွေး', example: '朵', exPy: 'duǒ', exMm: 'ပွင့် / အစု (flower/cluster)', path: 'M 58 18 L 124 18 L 124 58 Q 124 68 154 68' },
+      { key: 'st-23', pinyin: 'héngzhéwāngōu', char: '横折弯钩', mm: 'ချိုးကွေးချိတ်', example: '九', exPy: 'jiǔ', exMm: 'ကိုး (nine)', path: 'M 64 16 L 128 16 L 128 60 Q 128 70 158 68 L 156 52' },
+      { key: 'st-24', pinyin: 'héngzhéxiégōu', char: '横折斜钩', mm: 'ချိုးစောင်းချိတ်', example: '飞', exPy: 'fēi', exMm: 'ပျံသည် (fly)', path: 'M 52 18 L 120 18 L 146 66 L 124 56' },
+      { key: 'st-25', pinyin: 'shùzhézhé', char: '竖折折', mm: 'နှစ်ဆင့်ချိုး', example: '鼎', exPy: 'dǐng', exMm: 'ကြေးအိုးကြီး (tripod)', path: 'M 64 18 L 122 18 L 122 40 L 154 40 L 154 66' },
+      { key: 'st-26', pinyin: 'shùzhézhégōu', char: '竖折折钩', mm: 'နှစ်ဆင့်ချိုးချိတ်', example: '乃', exPy: 'nǎi', exMm: 'ဖြစ်သည် / ပင်', path: 'M 58 18 L 134 18 L 96 44 L 142 44 L 136 68' },
+      { key: 'st-27', pinyin: 'héngzhézhépiě', char: '横折折撇', mm: 'ချိုးပြီးလျှော', example: '及', exPy: 'jí', exMm: 'ရောက်သည် / နှင့်', path: 'M 54 18 L 138 18 L 98 40 L 140 40 L 62 70' },
+      { key: 'st-28', pinyin: 'héngpiěwāngōu', char: '横撇弯钩', mm: 'လျှောကွေးချိတ်', example: '那', exPy: 'nà', exMm: 'ထို / ဟို (that)', path: 'M 46 18 L 148 18 L 106 42 L 134 42 L 130 68' },
+      { key: 'st-29', pinyin: 'shùtí', char: '竖提', mm: 'ဒေါင်လိုက်တင်', example: '衣', exPy: 'yī', exMm: 'အင်္ကျီ / အဝတ် (clothes)', path: 'M 94 14 L 94 68 L 144 44' },
+      { key: 'st-30', pinyin: 'wāngōu', char: '弯钩', mm: 'ကွေးချိတ်', example: '了', exPy: 'le', exMm: 'ပြီးပြီ (completed)', path: 'M 56 20 L 142 20 Q 116 44 116 68 L 94 56' },
+      { key: 'st-31', pinyin: 'xiégōu', char: '斜钩', mm: 'စောင်းချိတ်', example: '戈', exPy: 'gē', exMm: 'လှံ / ဓားရှည်', path: 'M 86 14 L 148 68 L 166 52' },
+      { key: 'st-32', pinyin: 'piěgōu', char: '撇钩', mm: 'လျှောချိတ်', example: '狗', exPy: 'gǒu', exMm: 'ခွေး (dog)', path: 'M 136 14 L 116 60 L 86 54' }
+    ];
+
+    const TONE_DRILL_SETS = [
+      { id: 'ma', label: 'ma (မာ)', items: [
+        { key: 't-ma-1', char: '妈', pinyin: 'mā', tone: 'Tone 1 (ˉ)', desc: 'ညီညာမြင့်သံ • အမေ' },
+        { key: 't-ma-2', char: '麻', pinyin: 'má', tone: 'Tone 2 (ˊ)', desc: 'အောက်မှအပေါ်တက်သံ • ထုံ/လျှော်' },
+        { key: 't-ma-3', char: '马', pinyin: 'mǎ', tone: 'Tone 3 (ˇ)', desc: 'နိမ့်ပြီးတက်သံ • မြင်း' },
+        { key: 't-ma-4', char: '骂', pinyin: 'mà', tone: 'Tone 4 (ˋ)', desc: 'ပြတ်ပြတ်သားသားကျသံ • ဆူပူ' },
+        { key: 't-ma-0', char: '吗', pinyin: 'ma', tone: 'Neutral', desc: 'မေးခွန်းသံ' }
+      ]},
+      { id: 'tang', label: 'tāng (ထန်း)', items: [
+        { key: 't-tang-1', char: '汤', pinyin: 'tāng', tone: 'Tone 1 (ˉ)', desc: 'ဟင်းရည်' },
+        { key: 't-tang-2', char: '糖', pinyin: 'táng', tone: 'Tone 2 (ˊ)', desc: 'သကြား' },
+        { key: 't-tang-3', char: '躺', pinyin: 'tǎng', tone: 'Tone 3 (ˇ)', desc: 'လဲလျောင်းသည်' },
+        { key: 't-tang-4', char: '烫', pinyin: 'tàng', tone: 'Tone 4 (ˋ)', desc: 'ပူလောင်သည်' }
+      ]},
+      { id: 'hong', label: 'hóng (ဟုန်း)', items: [
+        { key: 't-hong-1', char: '烘', pinyin: 'hōng', tone: 'Tone 1 (ˉ)', desc: 'အပူပေးသည်' },
+        { key: 't-hong-2', char: '红', pinyin: 'hóng', tone: 'Tone 2 (ˊ)', desc: 'အနီရောင်' },
+        { key: 't-hong-3', char: '哄', pinyin: 'hǒng', tone: 'Tone 3 (ˇ)', desc: 'ချော့မော့သည်' },
+        { key: 't-hong-4', char: '哄', pinyin: 'hòng', tone: 'Tone 4 (ˋ)', desc: 'ဆူညံစွာရယ်မော' }
+      ]}
+    ];
+
+    function buildNumbers1To100() {
+      const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      const p = ['', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ'];
+      const m = ['', 'အီ', 'အဲ့', 'ဆန်း', 'ဆွတ်', 'ဝူ', 'လျို့', 'ချီ', 'ပါး', 'ကျို'];
+      const list = [];
+      for (let i = 1; i <= 100; i++) {
+        let char = '', py = '', mm = '';
+        if (i <= 10) {
+          if (i === 10) { char = '十'; py = 'shí'; mm = 'ရှီ'; }
+          else { char = d[i]; py = p[i]; mm = m[i]; }
+        } else if (i < 20) {
+          const u = i % 10;
+          char = '十' + d[u]; py = 'shí ' + p[u]; mm = 'ရှီ ' + m[u];
+        } else if (i < 100) {
+          const t = Math.floor(i / 10), u = i % 10;
+          char = d[t] + '十' + d[u];
+          py = p[t] + ' shí' + (u ? ' ' + p[u] : '');
+          mm = m[t] + ' ရှီ' + (u ? ' ' + m[u] : '');
+        } else {
+          char = '一百'; py = 'yībǎi'; mm = 'အီ ပိုင်';
+        }
+        list.push({ key: `n-${i}`, char, pinyin: py, tone: String(i), desc: `မြန်မာအသံထွက်: ${mm}` });
+      }
+      return list;
+    }
+    const NUMBERS_1_100 = buildNumbers1To100();
+
+    const DEFAULT_PHRASES = [
+      { id: 'd1', cat: 'greeting', zh: '你好', pinyin: 'Nǐ hǎo', pron: 'နီဟောင်', mm: 'မင်္ဂလာပါ' },
+      { id: 'd2', cat: 'greeting', zh: '你好吗？', pinyin: 'Nǐ hǎo ma?', pron: 'နီဟောင်မာ', mm: 'နေကောင်းလား?' },
+      { id: 'd3', cat: 'greeting', zh: '我很好', pinyin: 'Wǒ hěn hǎo', pron: 'ဝေါ် ဟန် ဟောင်', mm: 'နေကောင်းပါတယ်' },
+      { id: 'd4', cat: 'greeting', zh: '谢谢', pinyin: 'Xièxie', pron: 'ရှဲ့ရှဲ့', mm: 'ကျေးဇူးတင်ပါတယ်' },
+      { id: 'd5', cat: 'greeting', zh: '不客气', pinyin: 'Bù kèqi', pron: 'ပု ခော့ချီ', mm: 'ရပါတယ်' },
+      { id: 'd6', cat: 'greeting', zh: '再见', pinyin: 'Zàijiàn', pron: 'ကျိုက်ကျန့်', mm: 'နှုတ်ဆက်ပါတယ်' },
+      { id: 'd10', cat: 'daily', zh: '对不起', pinyin: 'Duìbuqǐ', pron: 'တွဲ့ပုချီ', mm: 'တောင်းပန်ပါတယ်' },
+      { id: 'd11', cat: 'daily', zh: '没关系', pinyin: 'Méi guānxi', pron: 'မေ့ကွမ်းရှီ', mm: 'ကိစ္စမရှိပါဘူး' },
+      { id: 'd16', cat: 'daily', zh: '我听不懂', pinyin: 'Wǒ tīng bu dǒng', pron: 'ဝေါ် ထင်းပုတုံး', mm: 'နားမလည်ဘူး' },
+      { id: 'd17', cat: 'daily', zh: '请说慢一点', pinyin: 'Qǐng shuō màn yīdiǎn', pron: 'ချင် ဆွော မန့်', mm: 'ဖြည်းဖြည်းပြောပါ' },
+      { id: 'd25', cat: 'shop', zh: '多少钱？', pinyin: 'Duōshao qián?', pron: 'တော်ရှောက် ချန့်', mm: 'ဘယ်လောက်လဲ?' },
+      { id: 'd26', cat: 'shop', zh: '太贵了', pinyin: 'Tài guì le', pron: 'ထိုက် ကွေ့ လော', mm: 'ဈေးကြီးလွန်းတယ်' },
+      { id: 'd28', cat: 'shop', zh: '我要这个', pinyin: 'Wǒ yào zhège', pron: 'ဝေါ် ရောက်', mm: 'ဒါလိုချင်တယ်' },
+      { id: 'd35', cat: 'travel', zh: '厕所在哪里？', pinyin: 'Cèsuǒ zài nǎlǐ?', pron: 'ဆောဆွော', mm: 'အိမ်သာ ဘယ်မှာလဲ?' }
+    ];
+
+    function loadArray(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (_) { return []; } }
+    let customPhrases = loadArray(STORAGE_KEY);
+    let activeTopic = null;
+    let activeDrillSetId = TONE_DRILL_SETS[0].id;
+
+    const recordings = {}, bestScores = {}, lastResults = {}, sylBestScores = {}, sylLastResults = {};
+    let activeRecorder = null, activeRecId = null;
+    let activeAutoKey = null, activeAutoTargetZh = '', activeAutoMode = null, autoRecognition = null;
+    let lastCongratsTarget = '';
+    let modalChars = [], currentChar = '', writerInstance = null, totalStrokes = 0, nextStrokeIndex = 0;
+
+    function saveCustom() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customPhrases)); } catch (_) {} }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch])); }
+    function cleanZh(str) { return String(str || '').replace(/[？?。！!，,、·\s]/g, ''); }
+
+    function speakZh(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find(x => x.lang.toLowerCase().includes('zh-cn')) || voices.find(x => x.lang.toLowerCase().startsWith('zh'));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    function openCongratsBox(targetZh, score) {
+      lastCongratsTarget = targetZh;
+      document.getElementById('congratsScore').textContent = `${score} / 100`;
+      document.getElementById('congratsTarget').textContent = targetZh;
+      document.getElementById('congratsBackdrop').classList.add('open');
+    }
+    document.getElementById('congratsListenBtn').addEventListener('click', () => { if (lastCongratsTarget) speakZh(lastCongratsTarget, 0.92); });
+    document.getElementById('closeCongratsBtn').addEventListener('click', () => document.getElementById('congratsBackdrop').classList.remove('open'));
+
+    document.getElementById('openLevel1Btn').addEventListener('click', () => {
+      activeTopic = null;
+      document.getElementById('level1Hub').classList.add('open');
+      document.getElementById('collapseLevel1Btn').classList.add('show');
+      syncTopicSections();
+    });
+    document.getElementById('collapseLevel1Btn').addEventListener('click', () => {
+      stopAutoScore();
+      activeTopic = null;
+      document.getElementById('level1Hub').classList.remove('open');
+      document.getElementById('collapseLevel1Btn').classList.remove('show');
+      syncTopicSections();
+    });
+
+    function syncTopicSections() {
+      document.querySelectorAll('.topic-btn').forEach(b => b.classList.toggle('active', b.dataset.topic === activeTopic));
+      document.getElementById('sec-initials').classList.toggle('open', activeTopic === 'initials');
+      document.getElementById('sec-finals').classList.toggle('open', activeTopic === 'finals');
+      document.getElementById('sec-tone').classList.toggle('open', activeTopic === 'tone');
+      document.getElementById('sec-strokes').classList.toggle('open', activeTopic === 'strokes');
+      document.getElementById('sec-numbers').classList.toggle('open', activeTopic === 'numbers');
+      document.getElementById('sec-phrases').classList.toggle('open', activeTopic === 'phrases');
+
+      if (activeTopic === 'initials') renderGridInto('initialsGrid', INITIALS_23, 'basic');
+      else if (activeTopic === 'finals') renderGridInto('finalsGrid', FINALS_LIST, 'basic');
+      else if (activeTopic === 'tone') { renderToneSetsInto('toneSetsBar'); renderToneGridInto('toneGrid'); }
+      else if (activeTopic === 'strokes') renderStrokes32Table();
+      else if (activeTopic === 'numbers') renderGridInto('numbersGrid', NUMBERS_1_100, 'tone');
+      else if (activeTopic === 'phrases') renderCards();
+    }
+
+    document.querySelectorAll('.topic-btn').forEach(btn => {
+      btn.addEventListener('click', () => { stopAutoScore(); activeTopic = btn.dataset.topic; syncTopicSections(); });
+    });
+
+    function lcsLength(a, b) {
+      const m = a.length, n = b.length;
+      if (!m || !n) return 0;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      return dp[m][n];
+    }
+
+    function computePronunciationScore(targetZh, heardZh, confidence = 0.8) {
+      const tClean = cleanZh(targetZh), hClean = cleanZh(heardZh);
+      const targetChars = Array.from(tClean), heardChars = Array.from(hClean);
+      if (!targetChars.length) return { score: 1, label: 'စစ်ဆေးမရပါ', tier: 'try', color: '#dc2626', isLow: true, isHigh: false };
+      if (!heardChars.length) return { score: 0, label: 'အနည်းဆုံး 3 ခေါက်ပြောကြည့်ပါဦး', tier: 'try', color: '#dc2626', isLow: true, isHigh: false };
+
+      const pool = [...heardChars];
+      let matched = 0;
+      for (const ch of targetChars) { const i = pool.indexOf(ch); if (i !== -1) { matched++; pool.splice(i, 1); } }
+      const overlapRatio = matched / targetChars.length;
+      const orderRatio = lcsLength(targetChars, heardChars) / targetChars.length;
+      const lenPenalty = Math.max(0, 1 - Math.abs(targetChars.length - heardChars.length) / Math.max(targetChars.length, heardChars.length, 1));
+      const conf = Number.isFinite(confidence) && confidence > 0 ? Math.min(1, confidence) : 0.72;
+
+      let raw = Math.round(overlapRatio * 48 + orderRatio * 27 + lenPenalty * 15 + conf * 10);
+      if (hClean === tClean) raw = Math.max(raw, Math.round(90 + conf * 10));
+      else if (overlapRatio === 0) raw = Math.min(raw, 35);
+
+      const score = Math.max(1, Math.min(100, raw));
+      const isHigh = score > 80, isLow = score < 50;
+      if (isHigh) return { score, label: 'con con ပါ တော်လိုက်တာ', tier: 'ok', color: '#059669', isHigh, isLow };
+      if (score >= 50) return { score, label: 'အသံထွက် ကောင်းပါတယ်', tier: 'mid', color: '#d97706', isHigh, isLow };
+      return { score, label: 'အနည်းဆုံး 3 ခေါက်ပြောကြည့်ပါဦး', tier: 'try', color: '#dc2626', isHigh, isLow };
+    }
+
+    function renderScoreHtml(targetZh, evalRes, liveNote = '') {
+      const lowTip = evalRes.isLow
+        ? `<div class="low-score-tip"><span>⚠️ အနည်းဆုံး 3 ခေါက်ပြောကြည့်ပါဦး</span><button type="button" class="btn-mini-listen" data-tip-say="${escapeHtml(targetZh)}">🔊 နားထောင်</button></div>`
+        : '';
+      return `
+        <div><b>${evalRes.score}/100</b> — ${escapeHtml(evalRes.label)} ${liveNote ? `<span style="opacity:0.8;">(${escapeHtml(liveNote)})</span>` : ''}</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:${evalRes.score}%;background:${evalRes.color};"></div></div>
+        ${lowTip}
+      `;
+    }
+
+    function wireTipListen(container) {
+      container.querySelectorAll('[data-tip-say]').forEach(b => b.addEventListener('click', () => speakZh(b.dataset.tipSay, 0.85)));
+    }
+
+    function applyScoreToCard(id, targetZh, evalRes, liveNote = '', isFinal = false) {
+      if (isFinal) {
+        bestScores[id] = Math.max(bestScores[id] || 0, evalRes.score);
+        lastResults[id] = { targetZh, liveNote, ...evalRes };
+        const b = document.getElementById(`score-badge-${id}`);
+        if (b) { b.textContent = `Best ${bestScores[id]}/100`; b.style.display = 'inline-block'; }
+        if (evalRes.score > 80) openCongratsBox(targetZh, evalRes.score);
+      }
+      const r = document.getElementById(`res-${id}`);
+      if (r) { r.className = `practice-result show ${isFinal ? evalRes.tier : 'live'}`; r.innerHTML = renderScoreHtml(targetZh, evalRes, liveNote); wireTipListen(r); }
+    }
+
+    function applyScoreToSyllable(key, targetZh, evalRes, liveNote = '', isFinal = false) {
+      if (isFinal) {
+        sylBestScores[key] = Math.max(sylBestScores[key] || 0, evalRes.score);
+        sylLastResults[key] = { targetZh, liveNote, ...evalRes };
+        document.querySelectorAll(`[data-syl-badge="${key}"]`).forEach(b => { b.textContent = `Best ${sylBestScores[key]}/100`; b.style.display = 'inline-block'; });
+        if (evalRes.score > 80) openCongratsBox(targetZh, evalRes.score);
+      }
+      document.querySelectorAll(`[data-syl-res="${key}"]`).forEach(r => { r.className = `practice-result show ${isFinal ? evalRes.tier : 'live'}`; r.innerHTML = renderScoreHtml(targetZh, evalRes, liveNote); wireTipListen(r); });
+    }
+
+    function showAutoError(mode, key, msg) {
+      if (mode === 'card') {
+        const r = document.getElementById(`res-${key}`);
+        if (r) { r.className = 'practice-result show try'; r.textContent = `⚠️ ${msg}`; }
+      } else {
+        document.querySelectorAll(`[data-syl-res="${key}"]`).forEach(r => { r.className = 'practice-result show try'; r.textContent = `⚠️ ${msg}`; });
+      }
+    }
+
+    function stopAutoScore() {
+      const k = activeAutoKey, m = activeAutoMode;
+      activeAutoKey = null; activeAutoTargetZh = ''; activeAutoMode = null;
+      if (autoRecognition) { try { autoRecognition.stop(); } catch (_) {} autoRecognition = null; }
+      if (k && m === 'card') {
+        document.getElementById(`card-${k}`)?.classList.remove('auto-active');
+        const btn = document.querySelector(`[data-auto-card="${k}"]`);
+        if (btn) { btn.classList.remove('active'); btn.textContent = '🎧 Auto-Score (စာကြောင်းလိုက်)'; }
+      } else if (k && m === 'syl') {
+        document.querySelectorAll(`[data-syl-cell="${k}"]`).forEach(el => el.classList.remove('cell-auto-active'));
+        document.querySelectorAll(`[data-syl-tile="${k}"]`).forEach(el => el.classList.remove('auto-active'));
+        document.querySelectorAll(`[data-auto-syl="${k}"]`).forEach(btn => { btn.style.background = '#0f766e'; btn.textContent = '🎧 Auto'; });
+      }
+    }
+
+    function startSpeechEngine(mode, key, targetZh, onScore) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showAutoError(mode, key, 'ဒီ Browser မှာ Speech Recognition မရပါ။ Chrome သုံးကြည့်ပါ။'); stopAutoScore(); return; }
+      const rec = new SR();
+      rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+      rec.onresult = (e) => {
+        if (activeAutoMode !== mode || activeAutoKey !== key) return;
+        const latest = e.results[e.results.length - 1];
+        let bestEval = null;
+        for (let i = 0; i < latest.length; i++) {
+          const alt = latest[i]; const heard = (alt.transcript || '').trim();
+          if (!heard) continue;
+          const ev = computePronunciationScore(targetZh, heard, alt.confidence);
+          if (!bestEval || ev.score > bestEval.score) bestEval = ev;
+        }
+        if (!bestEval) return;
+        onScore(bestEval, latest.isFinal ? 'အတည်ပြုပြီး' : 'ဖမ်းနေဆဲ...', Boolean(latest.isFinal));
+      };
+      rec.onerror = (ev) => {
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { showAutoError(mode, key, 'Microphone ခွင့်ပြုချက် လိုအပ်ပါတယ်။'); stopAutoScore(); }
+      };
+      rec.onend = () => { if (activeAutoMode === mode && activeAutoKey === key) { try { rec.start(); } catch (_) {} } };
+      autoRecognition = rec;
+      try { rec.start(); } catch (err) { showAutoError(mode, key, err.message || 'Auto-Score စတင်မရပါ။'); stopAutoScore(); }
+    }
+
+    function toggleCardAutoScore(id, targetZh) {
+      if (activeAutoMode === 'card' && activeAutoKey === id) { stopAutoScore(); return; }
+      stopAutoScore();
+      activeAutoMode = 'card'; activeAutoKey = id; activeAutoTargetZh = targetZh;
+      document.getElementById(`card-${id}`)?.classList.add('auto-active');
+      const btn = document.querySelector(`[data-auto-card="${id}"]`);
+      if (btn) { btn.classList.add('active'); btn.textContent = '⏹️ Auto ရပ်မယ်'; }
+      startSpeechEngine('card', id, targetZh, (ev, note, isFinal) => applyScoreToCard(id, targetZh, ev, note, isFinal));
+    }
+
+    function toggleSyllableAutoScore(key, targetChar) {
+      if (activeAutoMode === 'syl' && activeAutoKey === key) { stopAutoScore(); return; }
+      stopAutoScore();
+      activeAutoMode = 'syl'; activeAutoKey = key; activeAutoTargetZh = targetChar;
+      document.querySelectorAll(`[data-syl-cell="${key}"]`).forEach(el => el.classList.add('cell-auto-active'));
+      document.querySelectorAll(`[data-syl-tile="${key}"]`).forEach(el => el.classList.add('auto-active'));
+      document.querySelectorAll(`[data-auto-syl="${key}"]`).forEach(btn => { btn.style.background = '#dc2626'; btn.textContent = '⏹️ ရပ်မယ်'; });
+      startSpeechEngine('syl', key, targetChar, (ev, note, isFinal) => applyScoreToSyllable(key, targetChar, ev, note, isFinal));
+    }
+
+    function buildCellScoreBlock(key, targetChar) {
+      const best = sylBestScores[key]; const last = sylLastResults[key];
+      return `
+        <span class="score-pill" data-syl-badge="${escapeHtml(key)}" style="display:${best ? 'inline-block' : 'none'};">${best ? `Best ${best}/100` : ''}</span>
+        <div class="practice-result ${last ? `show ${last.tier}` : ''}" data-syl-res="${escapeHtml(key)}">
+          ${last ? renderScoreHtml(targetChar, last, last.liveNote) : ''}
+        </div>
+      `;
+    }
+
+    function renderStrokes32Table() {
+      const tbody = document.getElementById('strokesTableBody');
+      tbody.innerHTML = STROKES_32.map((st, idx) => {
+        const k1 = `${st.key}-bh`, k2 = `${st.key}-mc`, k3 = `${st.key}-lz`;
+        const a1 = activeAutoMode === 'syl' && activeAutoKey === k1;
+        const a2 = activeAutoMode === 'syl' && activeAutoKey === k2;
+        const a3 = activeAutoMode === 'syl' && activeAutoKey === k3;
+        return `
+          <tr>
+            <!-- 1. 笔画 -->
+            <td class="col-bihua ${a1 ? 'cell-auto-active' : ''}" data-syl-cell="${escapeHtml(k1)}">
+              <div class="bihua-grid-svg">
+                <svg viewBox="0 0 200 80" aria-label="${escapeHtml(st.pinyin)}">
+                  <path d="${escapeHtml(st.path)}" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path id="anim-${escapeHtml(st.key)}" class="stroke-anim-path" d="${escapeHtml(st.path)}" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="row-mini-btns">
+                <button type="button" style="background:#7c3aed;" data-draw-anim="${escapeHtml(st.key)}">▶️ ဆွဲပြ</button>
+                <button type="button" style="background:#1d4ed8;" data-syl-say="${escapeHtml(st.char)}" data-rate="0.9">🔊</button>
+                <button type="button" style="background:${a1 ? '#dc2626' : '#0f766e'};" data-auto-syl="${escapeHtml(k1)}" data-target="${escapeHtml(st.char)}">${a1 ? '⏹️ ရပ်မယ်' : '🎧 Auto'}</button>
+              </div>
+              ${buildCellScoreBlock(k1, st.char)}
+            </td>
+
+            <!-- 2. 名称 -->
+            <td class="col-mingcheng ${a2 ? 'cell-auto-active' : ''}" data-syl-cell="${escapeHtml(k2)}">
+              <div class="cell-head">
+                <span class="name-py">${idx + 1}. ${escapeHtml(st.pinyin)}</span>
+                ${sylBestScores[k2] ? `<span class="score-pill" data-syl-badge="${escapeHtml(k2)}">Best ${sylBestScores[k2]}/100</span>` : `<span class="score-pill" data-syl-badge="${escapeHtml(k2)}" style="display:none;"></span>`}
+              </div>
+              <div class="name-zh">${escapeHtml(st.char)}</div>
+              <div class="name-mm">${escapeHtml(st.mm)}</div>
+              <div class="lizi-actions">
+                <button type="button" style="background:#1d4ed8;" data-syl-say="${escapeHtml(st.char)}" data-rate="0.9">🔊</button>
+                <button type="button" style="background:#0284c7;" data-syl-say="${escapeHtml(st.char)}" data-rate="0.65">🐢</button>
+                <button type="button" style="background:${a2 ? '#dc2626' : '#0f766e'};" data-auto-syl="${escapeHtml(k2)}" data-target="${escapeHtml(st.char)}">${a2 ? '⏹️ ရပ်မယ်' : '🎧 Auto'}</button>
+              </div>
+              <div class="practice-result ${sylLastResults[k2] ? `show ${sylLastResults[k2].tier}` : ''}" data-syl-res="${escapeHtml(k2)}">
+                ${sylLastResults[k2] ? renderScoreHtml(st.char, sylLastResults[k2], sylLastResults[k2].liveNote) : ''}
+              </div>
+            </td>
+
+            <!-- 3. 例字 -->
+            <td class="col-lizi ${a3 ? 'cell-auto-active' : ''}" data-syl-cell="${escapeHtml(k3)}">
+              <div class="cell-head">
+                <div class="lizi-word">
+                  <span class="lizi-char">${escapeHtml(st.example)}</span>
+                  <span class="lizi-py">${escapeHtml(st.exPy)}</span>
+                </div>
+                ${sylBestScores[k3] ? `<span class="score-pill" data-syl-badge="${escapeHtml(k3)}">Best ${sylBestScores[k3]}/100</span>` : `<span class="score-pill" data-syl-badge="${escapeHtml(k3)}" style="display:none;"></span>`}
+              </div>
+              <div class="lizi-mm">အဓိပ္ပာယ်: ${escapeHtml(st.exMm)}</div>
+              <div class="lizi-actions">
+                <button type="button" style="background:#0284c7;" data-syl-say="${escapeHtml(st.example)}" data-rate="0.7">🐢 例字</button>
+                <button type="button" style="background:#7c3aed;" data-syl-stroke="${escapeHtml(st.example)}" data-phrase="${escapeHtml(st.example)}">✍️ ရေးနည်း</button>
+                <button type="button" style="background:${a3 ? '#dc2626' : '#0f766e'};" data-auto-syl="${escapeHtml(k3)}" data-target="${escapeHtml(st.example)}">${a3 ? '⏹️ ရပ်မယ်' : '🎧 Auto'}</button>
+              </div>
+              <div class="practice-result ${sylLastResults[k3] ? `show ${sylLastResults[k3].tier}` : ''}" data-syl-res="${escapeHtml(k3)}">
+                ${sylLastResults[k3] ? renderScoreHtml(st.example, sylLastResults[k3], sylLastResults[k3].liveNote) : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-draw-anim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const path = document.getElementById(`anim-${btn.dataset.drawAnim}`);
+          if (!path) return;
+          const len = Math.ceil(path.getTotalLength ? path.getTotalLength() : 260);
+          path.style.strokeDasharray = String(len);
+          path.style.strokeDashoffset = String(len);
+          path.getAnimations().forEach(anim => anim.cancel());
+          const anim = path.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            { duration: 850, easing: 'ease-out', fill: 'forwards' }
+          );
+          anim.onfinish = () => { path.style.strokeDashoffset = '0'; };
+        });
+      });
+      wireTileEvents(tbody);
+    }
+
+    function buildTileHtml(t, isTone = false) {
+      const isAuto = activeAutoMode === 'syl' && activeAutoKey === t.key;
+      const best = sylBestScores[t.key]; const last = sylLastResults[t.key];
+      const title = isTone ? escapeHtml(t.char) : escapeHtml(t.code);
+      const sub = isTone
+        ? `<div class="syl-py">${escapeHtml(t.pinyin)} • <span style="color:#b45309;">${escapeHtml(t.tone)}</span></div><div class="tone-desc">${escapeHtml(t.desc)}</div>`
+        : `<div class="tone-desc">မြန်မာ: <b>${escapeHtml(t.mm)}</b> • ဥပမာ: <b>${escapeHtml(t.sample)}</b></div>`;
+      const sayTarget = isTone ? t.char : t.sample;
+      return `
+        <div class="syllable-tile ${isAuto ? 'auto-active' : ''}" data-syl-tile="${escapeHtml(t.key)}">
+          <div class="syl-top">
+            <span class="syl-char">${title}</span>
+            <span class="score-pill" data-syl-badge="${escapeHtml(t.key)}" style="display:${best ? 'inline-block' : 'none'};">${best ? `Best ${best}/100` : ''}</span>
+          </div>
+          ${sub}
+          <div class="syl-actions">
+            <button type="button" style="background:#1d4ed8;" data-syl-say="${escapeHtml(sayTarget)}" data-rate="0.9">🔊 အသံထွက်</button>
+            <button type="button" style="background:#0284c7;" data-syl-say="${escapeHtml(sayTarget)}" data-rate="0.6">🐢 နှေးနှေး</button>
+            <button type="button" style="background:#7c3aed;" data-syl-stroke="${escapeHtml(sayTarget)}" data-phrase="${escapeHtml(sayTarget)}">✍️ စုတ်ချက်</button>
+            <button type="button" style="background:${isAuto ? '#dc2626' : '#0f766e'};" data-auto-syl="${escapeHtml(t.key)}" data-target="${escapeHtml(sayTarget)}">${isAuto ? '⏹️ ရပ်မယ်' : '🎧 Auto'}</button>
+          </div>
+          <div class="practice-result ${last ? `show ${last.tier}` : ''}" data-syl-res="${escapeHtml(t.key)}">${last ? renderScoreHtml(sayTarget, last, last.liveNote) : ''}</div>
+        </div>
+      `;
+    }
+
+    function wireTileEvents(container) {
+      container.querySelectorAll('[data-syl-say]').forEach(b => b.addEventListener('click', () => speakZh(b.dataset.sylSay, Number(b.dataset.rate))));
+      container.querySelectorAll('[data-syl-stroke]').forEach(b => b.addEventListener('click', () => openStrokeModal(b.dataset.phrase, b.dataset.sylStroke)));
+      container.querySelectorAll('[data-auto-syl]').forEach(b => b.addEventListener('click', () => toggleSyllableAutoScore(b.dataset.autoSyl, b.dataset.target)));
+      wireTipListen(container);
+    }
+
+    function renderGridInto(gridId, list, mode) { const g = document.getElementById(gridId); g.innerHTML = list.map(t => buildTileHtml(t, mode === 'tone')).join(''); wireTileEvents(g); }
+
+    function renderToneSetsInto(barId) {
+      const bar = document.getElementById(barId);
+      bar.innerHTML = TONE_DRILL_SETS.map(s => `<button type="button" class="drill-set-btn ${s.id === activeDrillSetId ? 'tone-active' : ''}" data-drill-set="${s.id}">${escapeHtml(s.label)}</button>`).join('');
+      bar.querySelectorAll('[data-drill-set]').forEach(b => b.addEventListener('click', () => {
+        stopAutoScore(); activeDrillSetId = b.dataset.drillSet;
+        renderToneSetsInto('toneSetsBar'); renderToneGridInto('toneGrid');
+        if (document.getElementById('toneModalBackdrop').classList.contains('open')) { renderToneSetsInto('modalToneSetsBar'); renderToneGridInto('modalToneGrid'); }
+      }));
+    }
+
+    function renderToneGridInto(gridId) { const set = TONE_DRILL_SETS.find(s => s.id === activeDrillSetId) || TONE_DRILL_SETS[0]; renderGridInto(gridId, set.items, 'tone'); }
+
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const all = [...customPhrases, ...DEFAULT_PHRASES];
+      const filtered = all.filter(item => !q || item.zh.toLowerCase().includes(q) || item.pinyin.toLowerCase().includes(q) || (item.pron || '').toLowerCase().includes(q) || item.mm.toLowerCase().includes(q));
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = filtered.map(item => {
+        const hasRec = Boolean(recordings[item.id]?.url), isRecNow = activeRecId === item.id, isAutoNow = activeAutoMode === 'card' && activeAutoKey === item.id;
+        const best = bestScores[item.id], last = lastResults[item.id];
+        return `
+          <article class="card ${isAutoNow ? 'auto-active' : ''}" id="card-${item.id}">
+            <div class="card-top">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="cat-badge">${escapeHtml(CAT_LABELS[item.cat] || 'စကားလုံး')}</span>
+                <span class="score-pill" id="score-badge-${item.id}" style="display:${best ? 'inline-block' : 'none'};">${best ? `Best ${best}/100` : ''}</span>
+              </div>
+              ${item.isCustom ? `<button type="button" class="btn-del" data-del="${item.id}">ဖျက်</button>` : ''}
+            </div>
+            <div class="zh">${escapeHtml(item.zh)}</div>
+            <div class="pinyin">${escapeHtml(item.pinyin)}</div>
+            ${item.pron ? `<div class="mm-pron">အသံထွက်: ${escapeHtml(item.pron)}</div>` : ''}
+            <div class="mm-meaning">${escapeHtml(item.mm)}</div>
+            <div class="actions">
+              <button type="button" class="btn-speak" data-say="${escapeHtml(item.zh)}" data-rate="0.95">🔊 နားထောင်</button>
+              <button type="button" class="btn-slow" data-say="${escapeHtml(item.zh)}" data-rate="0.65">🐢 နှေးနှေး</button>
+              <button type="button" class="btn-rec ${isRecNow ? 'recording' : ''}" data-rec="${item.id}">${isRecNow ? '⏹️ ရပ်မယ်' : '🎙️ Record'}</button>
+              <button type="button" class="btn-play-mine" data-play-mine="${item.id}" ${hasRec ? '' : 'disabled'}>▶️ ကိုယ့်အသံ</button>
+              <button type="button" class="btn-stroke" data-stroke="${escapeHtml(item.zh)}">✍️ စုတ်ချက်</button>
+              <button type="button" class="btn-pinyin-lab" data-pinyin="${item.id}">🔤 Pinyin တစ်လုံးချင်း</button>
+              <button type="button" class="btn-auto-card ${isAutoNow ? 'active' : ''}" data-auto-card="${item.id}" data-target="${escapeHtml(item.zh)}" style="grid-column:1/-1;">${isAutoNow ? '⏹️ Auto ရပ်မယ်' : '🎧 Auto-Score (စာကြောင်းလိုက်)'}</button>
+            </div>
+            <div class="audio-wrap ${hasRec ? 'show' : ''}" id="audio-wrap-${item.id}"><audio id="audio-${item.id}" controls src="${hasRec ? recordings[item.id].url : ''}"></audio></div>
+            <div class="practice-result ${last ? `show ${last.tier}` : ''}" id="res-${item.id}">${last ? renderScoreHtml(item.zh, last, last.liveNote) : ''}</div>
+          </article>
+        `;
+      }).join('');
+      const map = new Map([...customPhrases, ...DEFAULT_PHRASES].map(p => [p.id, p]));
+      container.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => speakZh(b.dataset.say, Number(b.dataset.rate))));
+      container.querySelectorAll('[data-rec]').forEach(b => b.addEventListener('click', () => toggleRecord(b.dataset.rec, b)));
+      container.querySelectorAll('[data-play-mine]').forEach(b => b.addEventListener('click', () => playMyVoice(b.dataset.playMine)));
+      container.querySelectorAll('[data-stroke]').forEach(b => b.addEventListener('click', () => openStrokeModal(b.dataset.stroke)));
+      container.querySelectorAll('[data-pinyin]').forEach(b => b.addEventListener('click', () => { const it = map.get(b.dataset.pinyin); if (it) openPinyinModal(it); }));
+      container.querySelectorAll('[data-auto-card]').forEach(b => b.addEventListener('click', () => toggleCardAutoScore(b.dataset.autoCard, b.dataset.target)));
+      container.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        if (activeAutoMode === 'card' && activeAutoKey === b.dataset.del) stopAutoScore();
+        customPhrases = customPhrases.filter(c => c.id !== b.dataset.del); saveCustom(); renderCards();
+      }));
+      wireTipListen(container);
+    }
+
+    document.getElementById('openToneModalBtn').addEventListener('click', () => { stopAutoScore(); document.getElementById('toneModalBackdrop').classList.add('open'); renderToneSetsInto('modalToneSetsBar'); renderToneGridInto('modalToneGrid'); });
+    document.getElementById('closeToneModalBtn').addEventListener('click', () => { stopAutoScore(); document.getElementById('toneModalBackdrop').classList.remove('open'); });
+
+    function openPinyinModal(item) {
+      stopAutoScore();
+      document.getElementById('pinyinModalTitle').textContent = `Pinyin တစ်လုံးချင်း — ${item.zh}`;
+      const chars = Array.from(cleanZh(item.zh));
+      const parts = String(item.pinyin || '').replace(/[？?。！!，,]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      const g = document.getElementById('pinyinGrid');
+      g.innerHTML = chars.map((ch, i) => buildTileHtml({ key: `${item.id}-s${i}`, char: ch, pinyin: parts[i] || '', tone: 'Syllable', desc: '' }, true)).join('');
+      wireTileEvents(g);
+      document.getElementById('pinyinBackdrop').classList.add('open');
+    }
+    document.getElementById('closePinyinBtn').addEventListener('click', () => { stopAutoScore(); document.getElementById('pinyinBackdrop').classList.remove('open'); });
+
+    function openStrokeModal(phraseText, focusChar = '') {
+      const chars = Array.from(String(phraseText || '')).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      if (!chars.length) return;
+      modalChars = chars; currentChar = (focusChar && chars.includes(focusChar)) ? focusChar : chars[0];
+      document.getElementById('strokeTitle').textContent = `စုတ်ချက် ရေးနည်း — ${phraseText}`;
+      document.getElementById('strokeBackdrop').classList.add('open');
+      document.getElementById('charPicker').innerHTML = modalChars.map(ch => `<button type="button" class="char-btn ${ch === currentChar ? 'active' : ''}" data-char="${escapeHtml(ch)}">${escapeHtml(ch)}</button>`).join('');
+      document.querySelectorAll('#charPicker .char-btn').forEach(b => b.addEventListener('click', () => { currentChar = b.dataset.char; openStrokeModal(phraseText, currentChar); }));
+      const stage = document.getElementById('writerStage'); stage.innerHTML = ''; writerInstance = null; totalStrokes = 0; nextStrokeIndex = 0;
+      if (window.HanziWriter) {
+        writerInstance = HanziWriter.create('writerStage', currentChar, {
+          width: 200, height: 200, padding: 10, strokeColor: '#0f172a', radicalColor: '#be123c', outlineColor: '#cbd5e1',
+          onLoadCharDataSuccess: d => { totalStrokes = d?.strokes?.length || 0; nextStrokeIndex = 0; document.getElementById('strokeStatus').textContent = `စုစုပေါင်း ${totalStrokes} ချက်`; }
+        });
+      }
+    }
+    document.getElementById('animateStrokeBtn').addEventListener('click', () => { if (writerInstance) { nextStrokeIndex = 0; writerInstance.animateCharacter({ onComplete: () => { nextStrokeIndex = totalStrokes; document.getElementById('strokeStatus').textContent = `ပြီးပါပြီ (${totalStrokes}/${totalStrokes})`; } }); } });
+    document.getElementById('stepStrokeBtn').addEventListener('click', () => { if (!writerInstance || !totalStrokes) return; if (nextStrokeIndex >= totalStrokes) { writerInstance.hideCharacter(); nextStrokeIndex = 0; } const idx = nextStrokeIndex; writerInstance.animateStroke(idx, { onComplete: () => { nextStrokeIndex = idx + 1; document.getElementById('strokeStatus').textContent = `စုတ်ချက် ${nextStrokeIndex} / ${totalStrokes}`; } }); });
+    document.getElementById('resetStrokeBtn').addEventListener('click', () => { if (writerInstance) { writerInstance.hideCharacter(); nextStrokeIndex = 0; document.getElementById('strokeStatus').textContent = 'အစမှ ပြန်စထားသည်'; } });
+    document.getElementById('speakCharBtn').addEventListener('click', () => { if (currentChar) speakZh(currentChar, 0.85); });
+    document.getElementById('closeStrokeBtn').addEventListener('click', () => document.getElementById('strokeBackdrop').classList.remove('open'));
+
+    async function toggleRecord(id, btnEl) {
+      const resBox = document.getElementById(`res-${id}`);
+      if (activeRecorder && activeRecId === id) { activeRecorder.stop(); return; }
+      if (activeRecorder) activeRecorder.stop();
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [], rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => { if (e.data?.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+          if (recordings[id]?.url) URL.revokeObjectURL(recordings[id].url);
+          recordings[id] = { url };
+          const wrap = document.getElementById(`audio-wrap-${id}`), playerEl = document.getElementById(`audio-${id}`), playBtn = document.querySelector(`[data-play-mine="${id}"]`);
+          if (wrap && playerEl) { playerEl.src = url; wrap.classList.add('show'); }
+          if (playBtn) playBtn.disabled = false;
+          btnEl.classList.remove('recording'); btnEl.textContent = '🎙️ Record';
+          activeRecorder = null; activeRecId = null;
+          resBox.className = 'practice-result show ok'; resBox.textContent = '✅ Record ပြီးပါပြီ။';
+        };
+        activeRecorder = rec; activeRecId = id; btnEl.classList.add('recording'); btnEl.textContent = '⏹️ ရပ်မယ်'; rec.start();
+      } catch (err) { resBox.className = 'practice-result show try'; resBox.textContent = err.message; }
+    }
+    function playMyVoice(id) { const p = document.getElementById(`audio-${id}`); if (recordings[id]?.url && p) { p.currentTime = 0; p.play().catch(() => {}); } }
+
+    document.getElementById('searchInput').addEventListener('input', renderCards);
+    document.getElementById('toggleAddBtn').addEventListener('click', () => document.getElementById('addForm').classList.toggle('open'));
+    document.getElementById('addForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const item = { id: 'c-' + Date.now(), cat: document.getElementById('newCat').value, zh: document.getElementById('newZh').value.trim(), pinyin: document.getElementById('newPinyin').value.trim(), pron: document.getElementById('newPron').value.trim(), mm: document.getElementById('newMm').value.trim(), isCustom: true };
+      if (!item.zh || !item.pinyin || !item.mm) return;
+      customPhrases.unshift(item); saveCustom(); e.target.reset(); e.target.classList.remove('open'); renderCards();
+    });
+
+    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+  </script>
+</body>
+</html>
